@@ -1,11 +1,16 @@
 import { useDraggable } from '@dnd-kit/core'
-import { GripVertical } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 
 import type { Invoice } from '@/features/invoices/types'
 import { formatMoney, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-export function DraggableInvoiceCard({ invoice }: { invoice: Invoice }) {
+type DraggableInvoiceCardProps = {
+  invoice: Invoice
+  onEdit: (invoice: Invoice) => void
+}
+
+export function DraggableInvoiceCard({ invoice, onEdit }: DraggableInvoiceCardProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `invoice-${invoice.id}`,
     data: { invoiceId: invoice.id },
@@ -19,21 +24,28 @@ export function DraggableInvoiceCard({ invoice }: { invoice: Invoice }) {
       className={cn('touch-none outline-none', isDragging && 'opacity-30')}
       aria-label={`Arrastar fatura ${invoice.name}`}
     >
-      <InvoiceCardView invoice={invoice} />
+      <InvoiceCardView invoice={invoice} onEdit={onEdit} />
     </div>
   )
 }
 
 /** Visual do card, usado também no DragOverlay (o card que "voa" com o mouse). */
-export function InvoiceCardView({ invoice, floating = false }: { invoice: Invoice; floating?: boolean }) {
+export function InvoiceCardView({
+  invoice,
+  onEdit,
+  floating = false,
+}: {
+  invoice: Invoice
+  onEdit?: (invoice: Invoice) => void
+  floating?: boolean
+}) {
   return (
     <div
       className={cn(
-        'group flex cursor-grab items-center gap-2 rounded-lg border bg-secondary/60 px-2.5 py-2 transition hover:border-primary/40 hover:bg-secondary active:cursor-grabbing',
+        'group flex cursor-grab items-center gap-2.5 rounded-lg border bg-secondary/60 py-2 pr-1.5 pl-3 transition hover:border-primary/40 hover:bg-secondary active:cursor-grabbing',
         floating && 'rotate-2 border-primary/60 bg-secondary shadow-xl shadow-black/40',
       )}
     >
-      <GripVertical className="size-4 shrink-0 text-muted-foreground/60 group-hover:text-muted-foreground" />
       <span
         className={cn('size-2 shrink-0 rounded-full', invoice.isPaid ? 'bg-success' : 'bg-warning')}
         title={invoice.isPaid ? 'Paga' : 'Pendente'}
@@ -43,6 +55,21 @@ export function InvoiceCardView({ invoice, floating = false }: { invoice: Invoic
         <p className="text-xs text-muted-foreground">Vence {formatShortDate(invoice.dueDate)}</p>
       </div>
       <span className="tabular text-sm font-medium">{formatMoney(invoice.value)}</span>
+
+      {onEdit && (
+        <button
+          type="button"
+          title="Editar fatura"
+          aria-label={`Editar ${invoice.name}`}
+          // não deixa o clique no lápis começar um arraste
+          onPointerDown={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+          onClick={() => onEdit(invoice)}
+          className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <Pencil className="size-3.5" />
+        </button>
+      )}
     </div>
   )
 }

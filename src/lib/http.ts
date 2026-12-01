@@ -10,6 +10,8 @@ export const tokenStorage = {
 
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '/api',
+  // o Render grátis pode levar ~1 minuto para ligar
+  timeout: 70_000,
 })
 
 http.interceptors.request.use((config) => {

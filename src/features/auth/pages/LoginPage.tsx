@@ -25,8 +25,7 @@ export function LoginPage() {
       await login({ email, password })
       navigate('/', { replace: true })
     } catch (error) {
-      const { status, message } = parseApiError(error)
-      toast.error(status === 401 || status === 403 ? 'Email ou senha incorretos' : message)
+      toast.error(parseApiError(error).message)
     } finally {
       setLoading(false)
     }

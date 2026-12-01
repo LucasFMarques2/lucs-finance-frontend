@@ -2,6 +2,7 @@ import { useDroppable } from '@dnd-kit/core'
 import { ArrowDownLeft, Pencil, Plus, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import type { Invoice } from '@/features/invoices/types'
 import { formatMoney, formatMonthName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { PeriodColumnData } from '../lib/distribute'
@@ -13,9 +14,10 @@ type PeriodColumnProps = {
   onEdit: (period: Period) => void
   onDelete: (period: Period) => void
   onAddInvoice: (period: Period) => void
+  onEditInvoice: (invoice: Invoice) => void
 }
 
-export function PeriodColumn({ data, onEdit, onDelete, onAddInvoice }: PeriodColumnProps) {
+export function PeriodColumn({ data, onEdit, onDelete, onAddInvoice, onEditInvoice }: PeriodColumnProps) {
   const { period, invoices, payments, invoiceTotal, paymentTotal, balance } = data
 
   const { setNodeRef, isOver } = useDroppable({
@@ -57,23 +59,32 @@ export function PeriodColumn({ data, onEdit, onDelete, onAddInvoice }: PeriodCol
         </div>
       </div>
 
-      <div className="flex min-h-40 flex-1 flex-col gap-2 p-2.5">
-        {invoices.map((invoice) => (
-          <DraggableInvoiceCard key={invoice.id} invoice={invoice} />
-        ))}
-
+      <div className="px-2.5 pt-2.5">
         <button
           type="button"
           onClick={() => onAddInvoice(period)}
-          className={cn(
-            'flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed px-3 text-xs text-muted-foreground transition',
-            'hover:border-primary/60 hover:bg-primary/5 hover:text-primary',
-            invoices.length === 0 ? 'flex-1 py-6' : 'py-2',
-            isOver && 'border-primary text-primary',
-          )}
+          className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed py-2 text-xs text-muted-foreground transition hover:border-primary/60 hover:bg-primary/5 hover:text-primary"
         >
           <Plus className="size-3.5" /> Adicionar fatura
         </button>
+      </div>
+
+      {/* altura limitada: com muitas faturas aparece a barra de rolagem */}
+      <div className="flex max-h-[22rem] min-h-32 flex-1 flex-col gap-2 overflow-y-auto p-2.5">
+        {invoices.map((invoice) => (
+          <DraggableInvoiceCard key={invoice.id} invoice={invoice} onEdit={onEditInvoice} />
+        ))}
+
+        {invoices.length === 0 && (
+          <div
+            className={cn(
+              'flex flex-1 items-center justify-center rounded-lg px-3 py-6 text-center text-xs text-muted-foreground',
+              isOver && 'text-primary',
+            )}
+          >
+            Nenhuma fatura neste período
+          </div>
+        )}
 
         {payments.length > 0 && (
           <div className="mt-1 space-y-1.5 border-t pt-2.5">
@@ -88,7 +99,7 @@ export function PeriodColumn({ data, onEdit, onDelete, onAddInvoice }: PeriodCol
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-1 border-t bg-table-header/60 px-3 py-2 text-xs">
+      <div className="mt-auto grid grid-cols-3 gap-1 border-t bg-table-header/60 px-3 py-2 text-xs">
         <div>
           <p className="text-muted-foreground">Faturas</p>
           <p className="tabular font-medium">{formatMoney(invoiceTotal)}</p>

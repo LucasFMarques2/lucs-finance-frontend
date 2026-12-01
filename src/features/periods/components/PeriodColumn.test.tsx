@@ -9,9 +9,11 @@ import { PeriodColumn } from './PeriodColumn'
 
 const period = makePeriod({ startDay: 2, endDay: 13 })
 
-function renderColumn(invoices = [makeInvoice({ name: 'Internet', dueDate: '2026-11-06' })]) {
+const internet = makeInvoice({ name: 'Internet', dueDate: '2026-11-06' })
+
+function renderColumn(invoices = [internet]) {
   const { columns } = distributeByPeriod(invoices, [], [period], { year: 2026, month: 11 })
-  const handlers = { onEdit: vi.fn(), onDelete: vi.fn(), onAddInvoice: vi.fn() }
+  const handlers = { onEdit: vi.fn(), onDelete: vi.fn(), onAddInvoice: vi.fn(), onEditInvoice: vi.fn() }
 
   render(
     <DndContext>
@@ -51,5 +53,21 @@ describe('PeriodColumn', () => {
 
     expect(onEdit).toHaveBeenCalledWith(period)
     expect(onDelete).toHaveBeenCalledWith(period)
+  })
+
+  it('o lápis do card abre a edição daquela fatura', async () => {
+    const user = userEvent.setup()
+    const { onEditInvoice } = renderColumn()
+
+    await user.click(screen.getByRole('button', { name: 'Editar Internet' }))
+
+    expect(onEditInvoice).toHaveBeenCalledWith(internet)
+  })
+
+  it('o botão de adicionar fica antes das faturas', () => {
+    renderColumn()
+    const add = screen.getByRole('button', { name: /Adicionar fatura/ })
+    const card = screen.getByText('Internet')
+    expect(add.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })

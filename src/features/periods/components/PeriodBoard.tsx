@@ -45,6 +45,7 @@ export function PeriodBoard() {
   const [editing, setEditing] = useState<Period | null>(null)
   const [deleting, setDeleting] = useState<Period | null>(null)
   const [addingTo, setAddingTo] = useState<Period | null>(null)
+  const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null)
 
   const sensors = useSensors(
     // só começa a arrastar depois de mover 6px: assim os cliques continuam funcionando
@@ -133,6 +134,7 @@ export function PeriodBoard() {
                 onEdit={openEdit}
                 onDelete={setDeleting}
                 onAddInvoice={setAddingTo}
+                onEditInvoice={setEditingInvoice}
               />
             ))}
 
@@ -141,9 +143,9 @@ export function PeriodBoard() {
                 <div className="border-b border-dashed px-3 py-2.5">
                   <p className="text-sm font-semibold text-muted-foreground">Fora dos períodos</p>
                 </div>
-                <div className="flex flex-col gap-2 p-2.5">
+                <div className="flex max-h-[22rem] flex-col gap-2 overflow-y-auto p-2.5">
                   {unassigned.map((invoice) => (
-                    <DraggableInvoiceCard key={invoice.id} invoice={invoice} />
+                    <DraggableInvoiceCard key={invoice.id} invoice={invoice} onEdit={setEditingInvoice} />
                   ))}
                 </div>
               </div>
@@ -166,6 +168,12 @@ export function PeriodBoard() {
         open={!!addingTo}
         onOpenChange={(open) => !open && setAddingTo(null)}
         defaultDueDate={addingTo ? getPeriodDefaultDueDate(addingTo, todayIso()) : undefined}
+      />
+
+      <InvoiceFormDialog
+        open={!!editingInvoice}
+        onOpenChange={(open) => !open && setEditingInvoice(null)}
+        invoice={editingInvoice}
       />
 
       <ConfirmDialog

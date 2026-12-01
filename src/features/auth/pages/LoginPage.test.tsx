@@ -42,8 +42,8 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Página inicial')).toBeInTheDocument()
   })
 
-  it('mostra "Email ou senha incorretos" quando o backend recusa', async () => {
-    login.mockRejectedValue(makeAxiosError(403, undefined))
+  it('mostra a mensagem que o backend mandou quando o login falha', async () => {
+    login.mockRejectedValue(makeAxiosError(401, { title: 'Unauthorized', detail: 'Email ou senha inválidos' }))
     const user = userEvent.setup()
     renderLogin()
 
@@ -51,8 +51,20 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText('Senha'), 'errada123')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
-    expect(toast.error).toHaveBeenCalledWith('Email ou senha incorretos')
+    expect(toast.error).toHaveBeenCalledWith('Email ou senha inválidos')
     expect(screen.queryByText('Página inicial')).not.toBeInTheDocument()
+  })
+
+  it('mostra o aviso de servidor ligando quando o Render ainda está subindo', async () => {
+    login.mockRejectedValue(makeAxiosError(503, undefined))
+    const user = userEvent.setup()
+    renderLogin()
+
+    await user.type(screen.getByLabelText('Email'), 'lucas@gmail.com')
+    await user.type(screen.getByLabelText('Senha'), '12345678')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('servidor está ligando'))
   })
 
   it('tem link para criar conta', () => {
