@@ -9,12 +9,13 @@ import { InvoiceFormDialog } from './InvoiceFormDialog'
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const createInvoice = vi.fn()
-const updateInvoice = vi.fn()
+const patchInvoice = vi.fn()
+const confirmProjected = vi.fn()
 const onOpenChange = vi.fn()
 
 beforeEach(() => {
   vi.clearAllMocks()
-  resetStore({ createInvoice, updateInvoice })
+  resetStore({ createInvoice, patchInvoice, confirmProjected })
 })
 
 describe('InvoiceFormDialog', () => {
@@ -45,9 +46,9 @@ describe('InvoiceFormDialog', () => {
     expect(screen.getByLabelText('Vencimento')).toHaveValue('2026-11-01')
   })
 
-  it('edita uma fatura existente com PUT', async () => {
+  it('edita uma fatura existente mandando só o que mudou (PATCH)', async () => {
     const invoice = makeInvoice({ id: 7, name: 'Aluguel', value: 1800, dueDate: '2026-11-05', fixedInvoice: true })
-    updateInvoice.mockResolvedValue(invoice)
+    patchInvoice.mockResolvedValue(invoice)
     const user = userEvent.setup({ pointerEventsCheck: 0 })
     render(<InvoiceFormDialog open onOpenChange={onOpenChange} invoice={invoice} />)
 
@@ -56,7 +57,31 @@ describe('InvoiceFormDialog', () => {
     await user.type(screen.getByLabelText('Valor (R$)'), '1900')
     await user.click(screen.getByRole('button', { name: 'Salvar' }))
 
-    expect(updateInvoice).toHaveBeenCalledWith(7, expect.objectContaining({ name: 'Aluguel', value: 1900, fixedInvoice: true }))
+    expect(patchInvoice).toHaveBeenCalledWith(7, { value: 1900 })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('não chama a API quando nada mudou', async () => {
+    const invoice = makeInvoice({ id: 7, name: 'Aluguel' })
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(<InvoiceFormDialog open onOpenChange={onOpenChange} invoice={invoice} />)
+
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(patchInvoice).not.toHaveBeenCalled()
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('salvar uma fatura fixa prevista cria a fatura do mês', async () => {
+    const invoice = makeInvoice({ id: -7001, name: 'Aluguel', dueDate: '2026-12-05', fixedInvoice: true, projected: true })
+    confirmProjected.mockResolvedValue(invoice)
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(<InvoiceFormDialog open onOpenChange={onOpenChange} invoice={invoice} />)
+
+    await user.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    expect(confirmProjected).toHaveBeenCalledWith(invoice, expect.objectContaining({ name: 'Aluguel', dueDate: '2026-12-05' }))
+    expect(patchInvoice).not.toHaveBeenCalled()
   })
 
   it('mostra o erro de validação do backend embaixo do campo', async () => {

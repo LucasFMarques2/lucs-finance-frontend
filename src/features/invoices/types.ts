@@ -10,6 +10,8 @@ export type Invoice = {
   numberInstallments: number | null
   fixedInvoice: boolean
   isPaid: boolean
+  /** Fatura fixa prevista para este mês. Ainda não existe no banco. */
+  projected?: boolean
 }
 
 /** InvoiceRequestDTO (POST e PUT) */

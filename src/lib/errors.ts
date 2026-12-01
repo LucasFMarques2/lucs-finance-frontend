@@ -49,6 +49,11 @@ export function statusMessage(status: number) {
  */
 export function parseApiError(error: unknown): ApiError {
   if (isAxiosError(error)) {
+    // requisição cancelada porque o token venceu: o logout já foi feito
+    if (error.code === 'ERR_CANCELED') {
+      return { message: STATUS_MESSAGES[401], fieldErrors: {}, status: 401 }
+    }
+
     if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
       return { message: TIMEOUT_MESSAGE, fieldErrors: {} }
     }

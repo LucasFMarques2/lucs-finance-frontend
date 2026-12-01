@@ -11,9 +11,11 @@ import { MonthSwitcher } from '@/features/month/components/MonthSwitcher'
 import { isInMonth } from '@/lib/format'
 import { InvoiceFormDialog } from '../components/InvoiceFormDialog'
 import { InvoiceTable } from '../components/InvoiceTable'
+import { useInvoicesWithRecurring } from '../hooks'
 
 export function InvoicesPage() {
   const invoices = useAppStore((s) => s.invoices)
+  const withRecurring = useInvoicesWithRecurring()
   const loading = useAppStore((s) => s.invoicesLoading)
   const selectedMonth = useAppStore((s) => s.selectedMonth)
 
@@ -21,8 +23,8 @@ export function InvoicesPage() {
   const [creating, setCreating] = useState(false)
 
   const visible = useMemo(
-    () => (showAll ? invoices : invoices.filter((invoice) => isInMonth(invoice.dueDate, selectedMonth))),
-    [invoices, selectedMonth, showAll],
+    () => (showAll ? invoices : withRecurring.filter((invoice) => isInMonth(invoice.dueDate, selectedMonth))),
+    [invoices, withRecurring, selectedMonth, showAll],
   )
 
   return (

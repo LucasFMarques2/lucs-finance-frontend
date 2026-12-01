@@ -16,6 +16,7 @@ import { InvoiceFormDialog } from './InvoiceFormDialog'
 
 export function InvoiceTable({ invoices, emptyText = 'Nenhuma fatura neste mês.' }: { invoices: Invoice[]; emptyText?: string }) {
   const patchInvoice = useAppStore((s) => s.patchInvoice)
+  const confirmProjected = useAppStore((s) => s.confirmProjected)
   const deleteInvoice = useAppStore((s) => s.deleteInvoice)
 
   const [editing, setEditing] = useState<Invoice | null>(null)
@@ -25,7 +26,11 @@ export function InvoiceTable({ invoices, emptyText = 'Nenhuma fatura neste mês.
 
   async function togglePaid(invoice: Invoice) {
     try {
-      await patchInvoice(invoice.id, { isPaid: !invoice.isPaid })
+      if (invoice.projected) {
+        await confirmProjected(invoice, { isPaid: true })
+      } else {
+        await patchInvoice(invoice.id, { isPaid: !invoice.isPaid })
+      }
       toast.success(invoice.isPaid ? 'Fatura marcada como pendente' : 'Fatura marcada como paga')
     } catch (error) {
       toast.error(parseApiError(error).message)
@@ -54,6 +59,11 @@ export function InvoiceTable({ invoices, emptyText = 'Nenhuma fatura neste mês.
               <TableCell>
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{invoice.name}</span>
+                  {invoice.projected && (
+                    <Badge variant="outline" title="Fatura fixa repetida do mês anterior. Ela é salva quando você marca como paga ou edita.">
+                      Prevista
+                    </Badge>
+                  )}
                   {invoice.fixedInvoice && (
                     <Badge variant="secondary" title="Fatura fixa">
                       <Repeat /> Fixa
@@ -78,15 +88,17 @@ export function InvoiceTable({ invoices, emptyText = 'Nenhuma fatura neste mês.
                   <Button variant="ghost" size="icon-sm" onClick={() => setEditing(invoice)} title="Editar">
                     <Pencil />
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-muted-foreground hover:text-destructive"
-                    onClick={() => setDeleting(invoice)}
-                    title="Excluir"
-                  >
-                    <Trash2 />
-                  </Button>
+                  {!invoice.projected && (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="text-muted-foreground hover:text-destructive"
+                      onClick={() => setDeleting(invoice)}
+                      title="Excluir"
+                    >
+                      <Trash2 />
+                    </Button>
+                  )}
                 </div>
               </TableCell>
             </TableRow>

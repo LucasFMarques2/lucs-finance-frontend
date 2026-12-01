@@ -12,7 +12,7 @@ export type AuthSlice = {
 }
 
 export const createAuthSlice: AppSlice<AuthSlice> = (set, get) => ({
-  token: tokenStorage.get(),
+  token: tokenStorage.getValid(),
 
   login: async (input) => {
     const token = await authApi.login(input)

@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { useInvoicesWithRecurring } from '@/features/invoices/hooks'
 import type { Invoice } from '@/features/invoices/types'
 import { parseApiError } from '@/lib/errors'
 import { InvoiceFormDialog } from '@/features/invoices/components/InvoiceFormDialog'
@@ -32,12 +33,13 @@ import { PeriodFormDialog } from './PeriodFormDialog'
  * muda o vencimento dela para o primeiro dia desse período (PATCH /fatura/{id}).
  */
 export function PeriodBoard() {
-  const invoices = useAppStore((s) => s.invoices)
+  const invoices = useInvoicesWithRecurring()
   const payments = useAppStore((s) => s.payments)
   const periods = useAppStore((s) => s.periods)
   const periodsLoading = useAppStore((s) => s.periodsLoading)
   const selectedMonth = useAppStore((s) => s.selectedMonth)
   const moveInvoice = useAppStore((s) => s.moveInvoice)
+  const confirmProjected = useAppStore((s) => s.confirmProjected)
   const deletePeriod = useAppStore((s) => s.deletePeriod)
 
   const [activeInvoice, setActiveInvoice] = useState<Invoice | null>(null)
@@ -76,7 +78,11 @@ export function PeriodBoard() {
     if (!newDueDate) return
 
     try {
-      await moveInvoice(invoice.id, newDueDate)
+      if (invoice.projected) {
+        await confirmProjected(invoice, { dueDate: newDueDate })
+      } else {
+        await moveInvoice(invoice.id, newDueDate)
+      }
       toast.success(`“${invoice.name}” agora vence em ${formatDate(newDueDate)}`)
     } catch (error) {
       toast.error(parseApiError(error).message)

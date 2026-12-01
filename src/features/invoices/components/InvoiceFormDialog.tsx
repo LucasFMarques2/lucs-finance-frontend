@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label'
 import { FormField } from '@/components/shared/FormField'
 import { parseApiError } from '@/lib/errors'
 import { todayIso } from '@/lib/format'
+import { diffInvoice } from '../lib/recurring'
 import type { Invoice } from '../types'
 
 type InvoiceFormDialogProps = {
@@ -54,7 +55,8 @@ function InvoiceForm({
   onDone: () => void
 }) {
   const createInvoice = useAppStore((s) => s.createInvoice)
-  const updateInvoice = useAppStore((s) => s.updateInvoice)
+  const patchInvoice = useAppStore((s) => s.patchInvoice)
+  const confirmProjected = useAppStore((s) => s.confirmProjected)
 
   const [name, setName] = useState(invoice?.name ?? '')
   const [value, setValue] = useState(invoice ? String(invoice.value) : '')
@@ -80,9 +82,16 @@ function InvoiceForm({
     }
 
     try {
-      if (invoice) {
-        await updateInvoice(invoice.id, input)
-        toast.success('Fatura atualizada')
+      if (invoice?.projected) {
+        await confirmProjected(invoice, input)
+        toast.success('Fatura salva')
+      } else if (invoice) {
+        // PATCH só com o que mudou: campos que não foram tocados não passam pela validação de novo
+        const changes = diffInvoice(invoice, input)
+        if (Object.keys(changes).length > 0) {
+          await patchInvoice(invoice.id, changes)
+          toast.success('Fatura atualizada')
+        }
       } else {
         await createInvoice(input)
         toast.success('Fatura criada')

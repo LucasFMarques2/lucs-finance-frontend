@@ -1,5 +1,6 @@
 import type { AppSlice } from '@/app/store'
 import { invoicesApi } from './api'
+import { projectedToInput } from './lib/recurring'
 import type { Invoice, InvoiceInput, InvoicePatch } from './types'
 
 export type InvoicesSlice = {
@@ -11,6 +12,8 @@ export type InvoicesSlice = {
   patchInvoice: (id: number, changes: InvoicePatch) => Promise<Invoice>
   /** Usado no arrastar e soltar: muda a data na hora e desfaz se a API recusar. */
   moveInvoice: (id: number, dueDate: string) => Promise<Invoice>
+  /** Fatura prevista (fixa) vira uma fatura de verdade com as mudanças. */
+  confirmProjected: (invoice: Invoice, changes?: InvoicePatch) => Promise<Invoice>
   deleteInvoice: (id: number) => Promise<void>
   resetInvoices: () => void
 }
@@ -79,6 +82,10 @@ export const createInvoicesSlice: AppSlice<InvoicesSlice> = (set, get) => ({
       set({ invoices: previous })
       throw error
     }
+  },
+
+  confirmProjected: async (invoice, changes = {}) => {
+    return get().createInvoice(projectedToInput(invoice, changes))
   },
 
   deleteInvoice: async (id) => {

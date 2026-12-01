@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { InvoiceFormDialog } from '@/features/invoices/components/InvoiceFormDialog'
 import { InvoiceTable } from '@/features/invoices/components/InvoiceTable'
+import { useInvoicesWithRecurring } from '@/features/invoices/hooks'
 import { MonthSwitcher } from '@/features/month/components/MonthSwitcher'
 import { SummaryCards } from '@/features/month/components/SummaryCards'
 import { PaymentFormDialog } from '@/features/payments/components/PaymentFormDialog'
@@ -15,7 +16,7 @@ import { currentYearMonth, isInMonth, monthKey, toIso, todayIso } from '@/lib/fo
 
 export function DashboardPage() {
   const profile = useAppStore((s) => s.profile)
-  const invoices = useAppStore((s) => s.invoices)
+  const invoices = useInvoicesWithRecurring()
   const payments = useAppStore((s) => s.payments)
   const selectedMonth = useAppStore((s) => s.selectedMonth)
 

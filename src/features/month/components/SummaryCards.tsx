@@ -2,20 +2,22 @@ import { useMemo, type ReactNode } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Clock, PiggyBank, Wallet } from 'lucide-react'
 
 import { useAppStore } from '@/app/store'
-import { formatMoney, formatMonthName, shiftMonth } from '@/lib/format'
+import { useInvoicesWithRecurring } from '@/features/invoices/hooks'
+import { formatMoney, formatMonthName, isInMonth, shiftMonth } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { computeMonthBalance } from '../lib/monthBalance'
 
 export function SummaryCards() {
-  const invoices = useAppStore((s) => s.invoices)
+  const invoices = useInvoicesWithRecurring()
   const payments = useAppStore((s) => s.payments)
   const selectedMonth = useAppStore((s) => s.selectedMonth)
   const report = useAppStore((s) => s.report)
 
-  const balance = useMemo(
-    () => computeMonthBalance(invoices, payments, selectedMonth, report?.summary),
-    [invoices, payments, selectedMonth, report],
-  )
+  const balance = useMemo(() => {
+    // o resumo do backend não conhece as faturas fixas previstas; nesse caso calcula aqui
+    const hasProjected = invoices.some((invoice) => invoice.projected && isInMonth(invoice.dueDate, selectedMonth))
+    return computeMonthBalance(invoices, payments, selectedMonth, hasProjected ? null : report?.summary)
+  }, [invoices, payments, selectedMonth, report])
 
   const previousName = formatMonthName(shiftMonth(selectedMonth, -1))
   const nextName = formatMonthName(shiftMonth(selectedMonth, 1))

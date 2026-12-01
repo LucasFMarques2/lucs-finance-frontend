@@ -44,7 +44,9 @@ export function InvoiceCardView({
       className={cn(
         'group flex cursor-grab items-center gap-2.5 rounded-lg border bg-secondary/60 py-2 pr-1.5 pl-3 transition hover:border-primary/40 hover:bg-secondary active:cursor-grabbing',
         floating && 'rotate-2 border-primary/60 bg-secondary shadow-xl shadow-black/40',
+        invoice.projected && !floating && 'border-dashed bg-secondary/30',
       )}
+      title={invoice.projected ? 'Fatura fixa prevista. Ela é salva quando você edita ou arrasta.' : undefined}
     >
       <span
         className={cn('size-2 shrink-0 rounded-full', invoice.isPaid ? 'bg-success' : 'bg-warning')}
@@ -52,7 +54,10 @@ export function InvoiceCardView({
       />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{invoice.name}</p>
-        <p className="text-xs text-muted-foreground">Vence {formatShortDate(invoice.dueDate)}</p>
+        <p className="text-xs text-muted-foreground">
+          Vence {formatShortDate(invoice.dueDate)}
+          {invoice.projected && ' · prevista'}
+        </p>
       </div>
       <span className="tabular text-sm font-medium">{formatMoney(invoice.value)}</span>
 
