@@ -8,6 +8,13 @@ import { SummaryCards } from './SummaryCards'
 
 const november = { year: 2026, month: 11 }
 
+/**
+ * O Intl coloca um espaço especial (não separável) depois do "R$".
+ * O getByText troca esse espaço por um espaço comum no texto da tela,
+ * então o valor esperado precisa passar pela mesma troca.
+ */
+const money = (value: number) => formatMoney(value).replace(/\s/g, ' ')
+
 beforeEach(() => {
   resetStore({ selectedMonth: november, report: null })
 })
@@ -31,12 +38,12 @@ describe('SummaryCards', () => {
     render(<SummaryCards />)
 
     expect(screen.getByText('Saldo inicial')).toBeInTheDocument()
-    expect(screen.getByText(formatMoney(2280))).toBeInTheDocument() // veio de outubro
-    expect(screen.getByText(formatMoney(3000))).toBeInTheDocument() // entrou
-    expect(screen.getByText(formatMoney(1000))).toBeInTheDocument() // saiu (pagas)
-    expect(screen.getByText(formatMoney(500))).toBeInTheDocument() // a pagar
+    expect(screen.getByText(money(2280))).toBeInTheDocument() // veio de outubro
+    expect(screen.getByText(money(3000))).toBeInTheDocument() // entrou
+    expect(screen.getByText(money(1000))).toBeInTheDocument() // saiu (pagas)
+    expect(screen.getByText(money(500))).toBeInTheDocument() // a pagar
     expect(screen.getByText('Sobra para dezembro')).toBeInTheDocument()
-    expect(screen.getByText(formatMoney(3780))).toBeInTheDocument() // 2.280 + 3.000 − 1.500
+    expect(screen.getByText(money(3780))).toBeInTheDocument() // 2.280 + 3.000 − 1.500
   })
 
   it('avisa que o próximo mês começa negativo', () => {
@@ -49,7 +56,7 @@ describe('SummaryCards', () => {
 
     render(<SummaryCards />)
 
-    expect(screen.getByText(formatMoney(-4000))).toBeInTheDocument()
+    expect(screen.getByText(money(-4000))).toBeInTheDocument()
     expect(screen.getByText('Dezembro começa negativo')).toBeInTheDocument()
   })
 })

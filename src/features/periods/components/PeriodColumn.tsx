@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core'
-import { ArrowDownLeft, Pencil, Trash2 } from 'lucide-react'
+import { ArrowDownLeft, Pencil, Plus, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { formatMoney, formatMonthName } from '@/lib/format'
@@ -12,9 +12,10 @@ type PeriodColumnProps = {
   data: PeriodColumnData
   onEdit: (period: Period) => void
   onDelete: (period: Period) => void
+  onAddInvoice: (period: Period) => void
 }
 
-export function PeriodColumn({ data, onEdit, onDelete }: PeriodColumnProps) {
+export function PeriodColumn({ data, onEdit, onDelete, onAddInvoice }: PeriodColumnProps) {
   const { period, invoices, payments, invoiceTotal, paymentTotal, balance } = data
 
   const { setNodeRef, isOver } = useDroppable({
@@ -61,16 +62,18 @@ export function PeriodColumn({ data, onEdit, onDelete }: PeriodColumnProps) {
           <DraggableInvoiceCard key={invoice.id} invoice={invoice} />
         ))}
 
-        {invoices.length === 0 && (
-          <div
-            className={cn(
-              'flex flex-1 items-center justify-center rounded-lg border border-dashed px-3 py-6 text-center text-xs text-muted-foreground',
-              isOver && 'border-primary text-primary',
-            )}
-          >
-            Arraste faturas para cá
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={() => onAddInvoice(period)}
+          className={cn(
+            'flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed px-3 text-xs text-muted-foreground transition',
+            'hover:border-primary/60 hover:bg-primary/5 hover:text-primary',
+            invoices.length === 0 ? 'flex-1 py-6' : 'py-2',
+            isOver && 'border-primary text-primary',
+          )}
+        >
+          <Plus className="size-3.5" /> Adicionar fatura
+        </button>
 
         {payments.length > 0 && (
           <div className="mt-1 space-y-1.5 border-t pt-2.5">

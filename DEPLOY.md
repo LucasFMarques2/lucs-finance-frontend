@@ -53,6 +53,7 @@ Confira que o arquivo `.env` **não** foi enviado: ele já está no `.gitignore`
    | `DB_PASSWORD` | a do passo 1 |
    | `JWT_SECRET` | um texto longo e aleatório (veja abaixo) |
    | `FRONTEND_URL` | por enquanto `http://localhost:5173`; troque no passo 3 |
+   | `SWAGGER_ENABLED` | `false` (esconde o Swagger em produção) |
 
    O Render já define a `PORT` sozinho.
 

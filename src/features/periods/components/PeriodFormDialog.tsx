@@ -84,9 +84,12 @@ function PeriodForm({ period, onDone }: { period?: Period | null; onDone: () => 
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{period ? 'Editar período' : 'Novo período'}</DialogTitle>
-        <DialogDescription>
-          {formatMonthLabel(ym)} · as faturas entram no período pelo dia do vencimento.
+        <DialogTitle>
+          {period ? 'Editar período' : 'Novo período'}
+          <span className="font-normal text-muted-foreground"> · {formatMonthLabel(ym)}</span>
+        </DialogTitle>
+        <DialogDescription className="sr-only">
+          As faturas entram no período pelo dia do vencimento.
         </DialogDescription>
       </DialogHeader>
 
@@ -116,10 +119,6 @@ function PeriodForm({ period, onDone }: { period?: Period | null; onDone: () => 
             />
           </FormField>
         </div>
-
-        <p className="text-xs text-muted-foreground">
-          Os dias são inclusivos e os períodos não podem se sobrepor. Ex.: 02–13 e 14–20.
-        </p>
 
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onDone} disabled={loading}>

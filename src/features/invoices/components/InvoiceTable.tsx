@@ -33,7 +33,7 @@ export function InvoiceTable({ invoices, emptyText = 'Nenhuma fatura neste mês.
   }
 
   if (invoices.length === 0) {
-    return <EmptyState title={emptyText} description="Use o botão “Nova fatura” para cadastrar uma conta." />
+    return <EmptyState title={emptyText} />
   }
 
   return (

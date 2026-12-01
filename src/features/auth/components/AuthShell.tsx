@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Logo } from '@/components/layout/Logo'
 
 /** Moldura das telas de login e cadastro. */
-export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 py-10">
       {/* brilho azul de fundo */}
@@ -13,10 +13,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         <Logo className="justify-center" />
 
         <div className="rounded-xl border bg-card/80 p-6 shadow-2xl shadow-black/30 backdrop-blur">
-          <div className="mb-6 space-y-1">
-            <h1 className="text-xl font-semibold">{title}</h1>
-            <p className="text-sm text-muted-foreground">{subtitle}</p>
-          </div>
+          <h1 className="mb-6 text-xl font-semibold">{title}</h1>
           {children}
         </div>
       </div>

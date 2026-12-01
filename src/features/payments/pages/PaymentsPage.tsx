@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { MonthSwitcher } from '@/features/month/components/MonthSwitcher'
-import { formatMonthLabel, isInMonth } from '@/lib/format'
+import { isInMonth } from '@/lib/format'
 import { PaymentFormDialog } from '../components/PaymentFormDialog'
 import { PaymentTable } from '../components/PaymentTable'
 
@@ -29,9 +29,6 @@ export function PaymentsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Pagamentos"
-        description={
-          showAll ? 'Todos os recebimentos cadastrados.' : `Recebimentos de ${formatMonthLabel(selectedMonth).toLowerCase()}.`
-        }
         actions={
           <>
             {!showAll && <MonthSwitcher />}

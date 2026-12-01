@@ -34,8 +34,8 @@ export function InvoiceFormDialog({ open, onOpenChange, invoice, defaultDueDate 
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{invoice ? 'Editar fatura' : 'Nova fatura'}</DialogTitle>
-          <DialogDescription>
-            {invoice ? 'Altere os dados da fatura.' : 'Cadastre uma conta a pagar, fixa ou esporádica.'}
+          <DialogDescription className="sr-only">
+            {invoice ? 'Altere os dados da fatura.' : 'Cadastre uma conta a pagar.'}
           </DialogDescription>
         </DialogHeader>
         <InvoiceForm invoice={invoice} defaultDueDate={defaultDueDate} onDone={() => onOpenChange(false)} />

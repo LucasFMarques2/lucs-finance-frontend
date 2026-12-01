@@ -19,8 +19,9 @@ import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { EmptyState } from '@/components/shared/EmptyState'
 import type { Invoice } from '@/features/invoices/types'
 import { parseApiError } from '@/lib/errors'
-import { formatDate } from '@/lib/format'
-import { distributeByPeriod, getDropDueDate } from '../lib/distribute'
+import { InvoiceFormDialog } from '@/features/invoices/components/InvoiceFormDialog'
+import { formatDate, todayIso } from '@/lib/format'
+import { distributeByPeriod, getDropDueDate, getPeriodDefaultDueDate } from '../lib/distribute'
 import type { Period } from '../types'
 import { DraggableInvoiceCard, InvoiceCardView } from './DraggableInvoiceCard'
 import { PeriodColumn } from './PeriodColumn'
@@ -43,6 +44,7 @@ export function PeriodBoard() {
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Period | null>(null)
   const [deleting, setDeleting] = useState<Period | null>(null)
+  const [addingTo, setAddingTo] = useState<Period | null>(null)
 
   const sensors = useSensors(
     // só começa a arrastar depois de mover 6px: assim os cliques continuam funcionando
@@ -93,14 +95,9 @@ export function PeriodBoard() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <CalendarRange className="size-5 text-primary" /> Períodos do mês
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Arraste uma fatura para outro período para mudar o vencimento dela.
-          </p>
-        </div>
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <CalendarRange className="size-5 text-primary" /> Períodos do mês
+        </h2>
         <Button variant="outline" size="sm" onClick={openCreate}>
           <Plus /> Novo período
         </Button>
@@ -115,7 +112,6 @@ export function PeriodBoard() {
       ) : periods.length === 0 ? (
         <EmptyState
           title="Nenhum período neste mês"
-          description="Divida o mês em períodos (ex.: do dia 02 ao 13 e do 14 ao 20) para ver quanto sai e entra em cada parte."
           action={
             <Button size="sm" onClick={openCreate}>
               <Plus /> Criar primeiro período
@@ -131,14 +127,19 @@ export function PeriodBoard() {
         >
           <div className="flex gap-4 overflow-x-auto pb-3">
             {columns.map((column) => (
-              <PeriodColumn key={column.period.id} data={column} onEdit={openEdit} onDelete={setDeleting} />
+              <PeriodColumn
+                key={column.period.id}
+                data={column}
+                onEdit={openEdit}
+                onDelete={setDeleting}
+                onAddInvoice={setAddingTo}
+              />
             ))}
 
             {unassigned.length > 0 && (
               <div className="flex w-72 shrink-0 flex-col rounded-xl border border-dashed bg-transparent">
                 <div className="border-b border-dashed px-3 py-2.5">
                   <p className="text-sm font-semibold text-muted-foreground">Fora dos períodos</p>
-                  <p className="text-xs text-muted-foreground">Arraste para um período</p>
                 </div>
                 <div className="flex flex-col gap-2 p-2.5">
                   {unassigned.map((invoice) => (
@@ -160,6 +161,12 @@ export function PeriodBoard() {
       )}
 
       <PeriodFormDialog open={formOpen} onOpenChange={setFormOpen} period={editing} />
+
+      <InvoiceFormDialog
+        open={!!addingTo}
+        onOpenChange={(open) => !open && setAddingTo(null)}
+        defaultDueDate={addingTo ? getPeriodDefaultDueDate(addingTo, todayIso()) : undefined}
+      />
 
       <ConfirmDialog
         open={!!deleting}

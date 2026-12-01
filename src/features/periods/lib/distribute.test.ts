@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { makeInvoice, makePayment, makePeriod } from '@/test/factories'
-import { distributeByPeriod, getDropDueDate, isDayInPeriod } from './distribute'
+import { distributeByPeriod, getDropDueDate, getPeriodDefaultDueDate, isDayInPeriod } from './distribute'
 
 const november = { year: 2026, month: 11 }
 const first = makePeriod({ startDay: 2, endDay: 13 })
@@ -63,5 +63,19 @@ describe('getDropDueDate', () => {
   it('funciona ao mover para um período anterior', () => {
     const invoice = makeInvoice({ dueDate: '2026-11-18' })
     expect(getDropDueDate(invoice, first)).toBe('2026-11-02')
+  })
+})
+
+describe('getPeriodDefaultDueDate', () => {
+  it('sugere hoje quando hoje está dentro do período', () => {
+    expect(getPeriodDefaultDueDate(first, '2026-11-08')).toBe('2026-11-08')
+  })
+
+  it('sugere o primeiro dia quando hoje está fora do período', () => {
+    expect(getPeriodDefaultDueDate(second, '2026-11-08')).toBe('2026-11-14')
+  })
+
+  it('sugere o primeiro dia quando o período é de outro mês', () => {
+    expect(getPeriodDefaultDueDate(first, '2026-12-05')).toBe('2026-11-02')
   })
 })

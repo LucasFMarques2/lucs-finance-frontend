@@ -41,7 +41,6 @@ export function DashboardPage() {
     <div className="space-y-8">
       <PageHeader
         title={firstName ? `Olá, ${firstName}` : 'Visão geral'}
-        description="Quanto entrou, quanto saiu e quanto sobra para o próximo mês."
         actions={
           <>
             <MonthSwitcher />

@@ -54,3 +54,15 @@ export function getDropDueDate(invoice: Invoice, target: Period): string | null 
   if (isDayInPeriod(invoice.dueDate, target)) return null
   return toIso(target.year, target.month, target.startDay)
 }
+
+/**
+ * Vencimento sugerido ao criar uma fatura direto em um período:
+ * hoje, se hoje estiver dentro do período; senão, o primeiro dia dele.
+ */
+export function getPeriodDefaultDueDate(period: Period, today: string): string {
+  const { year, month } = splitIso(today)
+  if (year === period.year && month === period.month && isDayInPeriod(today, period)) {
+    return today
+  }
+  return toIso(period.year, period.month, period.startDay)
+}

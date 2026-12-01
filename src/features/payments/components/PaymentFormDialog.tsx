@@ -30,7 +30,7 @@ export function PaymentFormDialog({ open, onOpenChange, payment }: PaymentFormDi
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{payment ? 'Editar pagamento' : 'Novo pagamento'}</DialogTitle>
-          <DialogDescription>Dinheiro que entra: salário, freelas, reembolsos…</DialogDescription>
+          <DialogDescription className="sr-only">Registre um dinheiro que entrou.</DialogDescription>
         </DialogHeader>
         <PaymentForm payment={payment} onDone={() => onOpenChange(false)} />
       </DialogContent>

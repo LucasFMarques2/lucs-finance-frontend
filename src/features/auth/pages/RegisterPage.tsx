@@ -41,7 +41,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthShell title="Criar conta" subtitle="Comece a organizar suas faturas e pagamentos.">
+    <AuthShell title="Criar conta">
       <form onSubmit={handleSubmit} className="space-y-4">
         <FormField label="Nome" htmlFor="name" error={errors.name}>
           <Input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required />

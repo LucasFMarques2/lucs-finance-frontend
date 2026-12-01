@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { MonthSwitcher } from '@/features/month/components/MonthSwitcher'
-import { formatMonthLabel, isInMonth } from '@/lib/format'
+import { isInMonth } from '@/lib/format'
 import { InvoiceFormDialog } from '../components/InvoiceFormDialog'
 import { InvoiceTable } from '../components/InvoiceTable'
 
@@ -29,7 +29,6 @@ export function InvoicesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Faturas"
-        description={showAll ? 'Todas as faturas cadastradas.' : `Faturas com vencimento em ${formatMonthLabel(selectedMonth).toLowerCase()}.`}
         actions={
           <>
             {!showAll && <MonthSwitcher />}

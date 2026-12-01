@@ -33,7 +33,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthShell title="Entrar" subtitle="Acesse sua conta para ver suas finanças.">
+    <AuthShell title="Entrar">
       <form onSubmit={handleSubmit} className="space-y-4">
         <FormField label="Email" htmlFor="email">
           <Input

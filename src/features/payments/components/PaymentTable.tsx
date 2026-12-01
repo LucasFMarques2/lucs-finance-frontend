@@ -22,7 +22,7 @@ export function PaymentTable({ payments, emptyText = 'Nenhum pagamento neste mê
   const total = roundMoney(payments.reduce((sum, payment) => sum + payment.value, 0))
 
   if (payments.length === 0) {
-    return <EmptyState title={emptyText} description="Registre salário e outros recebimentos com “Novo pagamento”." />
+    return <EmptyState title={emptyText} />
   }
 
   return (

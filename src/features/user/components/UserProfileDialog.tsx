@@ -31,7 +31,7 @@ export function UserProfileDialog({ open, onOpenChange }: { open: boolean; onOpe
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Minha conta</DialogTitle>
-          <DialogDescription>Altere seus dados ou sua senha.</DialogDescription>
+          <DialogDescription className="sr-only">Altere seus dados ou sua senha.</DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">

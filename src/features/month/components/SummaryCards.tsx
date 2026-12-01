@@ -58,11 +58,7 @@ export function SummaryCards() {
         value={balance.closing}
         signed
         highlight
-        footnote={
-          balance.closing < 0
-            ? `${nextName} começa negativo`
-            : `Inicial + entrou − faturas do mês`
-        }
+        footnote={balance.closing < 0 ? `${nextName} começa negativo` : undefined}
       />
     </div>
   )
@@ -88,7 +84,7 @@ function StatCard({
   icon: ReactNode
   label: string
   value: number
-  footnote: string
+  footnote?: string
   tone: keyof typeof tones
   signed?: boolean
   highlight?: boolean
@@ -114,9 +110,11 @@ function StatCard({
       >
         {formatMoney(value)}
       </span>
-      <span className="truncate text-xs text-muted-foreground" title={footnote}>
-        {footnote}
-      </span>
+      {footnote && (
+        <span className="truncate text-xs text-muted-foreground" title={footnote}>
+          {footnote}
+        </span>
+      )}
     </div>
   )
 }
